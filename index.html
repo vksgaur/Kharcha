@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kharcha" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <title>Kharcha</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231C1917'/%3E%3Ctext x='50' y='67' font-family='system-ui,sans-serif' font-size='54' font-weight='700' text-anchor='middle' fill='%23F7F6F2'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231C1917'/%3E%3Ctext x='50' y='67' font-family='system-ui,sans-serif' font-size='54' font-weight='700' text-anchor='middle' fill='%23F7F6F2'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE6;
+      --ink: #1C1917;
+      --ink-soft: #57534E;
+      --ink-faint: #A8A29E;
+      --border: #E7E5E0;
+      --accent: #1C1917;
+      --accent-text: #FAFAF9;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --amber: #B45309;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --blue: #1D4ED8;
+      --blue-bg: #DBEAFE;
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 14px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      flex-shrink: 0;
+    }
+    .sync-pill.synced .sync-dot { background: var(--green); }
+    .sync-pill.syncing .sync-dot { background: var(--amber); animation: pulse 1s infinite; }
+    .sync-pill.error .sync-dot { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+    }
+
+    /* Entry Form */
+    .amount-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rupee-prefix {
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--ink-faint);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .amount-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .amount-input::placeholder {
+      color: #D6D3CD;
+    }
+
+    /* Payment Segmented Toggle */
+    .payment-toggle {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .pay-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pay-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Category Grid (3x3) */
+    .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 9px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .cat-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .cat-hint.show { opacity: 1; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cat-grid.shake {
+      animation: shake 0.28s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 11px 6px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.22;
+      text-align: center;
+      cursor: pointer;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .cat-btn:active { transform: scale(0.97); }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Note & Date Row */
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .text-input, .date-input {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      padding: 11px 12px;
+      outline: none;
+      font-family: inherit;
+    }
+    .text-input:focus, .date-input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-input {
+      width: 138px;
+      flex-shrink: 0;
+      font-size: 14px;
+      padding: 11px 8px;
+    }
+
+    /* Save Button */
+    .save-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .save-btn:active { transform: scale(0.99); }
+    .save-btn.saved { background: var(--green); }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 22px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .section-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Entry List */
+    .day-group {
+      margin-bottom: 14px;
+    }
+
+    .day-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 0 2px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .entry-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .entry-item:last-child { border-bottom: none; }
+
+    .entry-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .entry-cat {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .badge.gpay { background: var(--blue-bg); color: var(--blue); }
+    .badge.cash { background: var(--surface-muted); color: var(--ink-soft); }
+
+    .entry-note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .entry-amt {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-faint);
+      font-size: 18px;
+      line-height: 1;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .del-btn.confirm {
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-faint);
+      font-size: 14px;
+    }
+
+    /* Summary View */
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .month-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .month-label {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-card {
+      text-align: center;
+      padding: 22px 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-caption {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+    }
+
+    .hero-total {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 6px 0 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-row {
+      display: inline-flex;
+      gap: 16px;
+      background: var(--bg);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .split-row strong { color: var(--ink); }
+
+    .breakdown-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .breakdown-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .breakdown-item:first-child { padding-top: 2px; }
+
+    .breakdown-item.selected {
+      background: var(--bg);
+      margin: 0 -10px;
+      padding: 10px;
+      border-radius: 10px;
+      border-bottom-color: transparent;
+    }
+
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .breakdown-name { font-weight: 600; }
+    .breakdown-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .breakdown-pct { color: var(--ink-faint); font-weight: 500; margin-left: 6px; font-size: 12px; }
+
+    .bar-track {
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--ink);
+      color: var(--accent-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .export-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .nav-btn.active {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+      min-height: 18px;
+    }
+    .status-msg.ok { color: var(--green); }
+    .status-msg.err { color: var(--red); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin: 0 0 10px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">Kharcha</div>
+      <div class="topbar-right">
+        <button id="syncPill" class="sync-pill" type="button" title="Sync status">
+          <span class="sync-dot"></span>
+          <span id="syncLabel">Local only</span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: ADD -->
+    <main id="addView">
+      <section class="card">
+        <div class="amount-row">
+          <span class="rupee-prefix">₹</span>
+          <input id="amountInput" class="amount-input" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off" />
+          <div class="payment-toggle" role="group" aria-label="Payment method">
+            <button type="button" class="pay-btn active" data-pay="GPay">GPay</button>
+            <button type="button" class="pay-btn" data-pay="Cash">Cash</button>
+          </div>
+        </div>
+
+        <div class="cat-header">
+          <span class="field-label">Category</span>
+          <span id="catHint" class="cat-hint">Pick a category</span>
+        </div>
+        <div id="catGrid" class="cat-grid"></div>
+
+        <div class="meta-row">
+          <input id="noteInput" class="text-input" type="text" placeholder="Note (optional)" maxlength="80" autocomplete="off" />
+          <input id="dateInput" class="date-input" type="date" />
+        </div>
+
+        <button id="saveBtn" class="save-btn" type="button">Save Expense</button>
+      </section>
+
+      <div class="section-head">
+        <span class="section-title">Recent</span>
+        <span id="monthMiniTotal" class="section-sub"></span>
+      </div>
+      <div id="recentList"></div>
+    </main>
+
+    <!-- VIEW 2: SUMMARY -->
+    <main id="summaryView" class="hidden">
+      <div class="month-nav">
+        <button id="prevMonthBtn" class="month-btn" type="button" aria-label="Previous month">‹</button>
+        <div id="summaryMonthLabel" class="month-label"></div>
+        <button id="nextMonthBtn" class="month-btn" type="button" aria-label="Next month">›</button>
+      </div>
+
+      <section class="card hero-card">
+        <div class="hero-caption">Total Spent</div>
+        <div id="summaryTotal" class="hero-total">₹0</div>
+        <div class="split-row">
+          <span>GPay <strong id="summaryGpay">₹0</strong></span>
+          <span>•</span>
+          <span>Cash <strong id="summaryCash">₹0</strong></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="breakdownList"></div>
+      </section>
+
+      <div class="section-head">
+        <span class="section-title">Entries</span>
+        <button id="clearFilterBtn" class="filter-pill hidden" type="button"></button>
+      </div>
+      <div id="summaryEntries"></div>
+
+      <button id="exportCsvBtn" class="export-btn" type="button">Export Month as CSV</button>
+    </main>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="navAdd" class="nav-btn active" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Add
+      </button>
+      <button id="navSummary" class="nav-btn" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Summary
+      </button>
+    </div>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">GitHub Sync Setup</div>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="cfgOwner">GitHub Username</label>
+        <input id="cfgOwner" type="text" placeholder="e.g. your-username" autocapitalize="none" autocorrect="off" />
+      </div>
+      <div class="form-group">
+        <label for="cfgRepo">Private Data Repository</label>
+        <input id="cfgRepo" type="text" placeholder="e.g. home-expenses-data" autocapitalize="none" autocorrect="off" />
+      </div>
+      <div class="form-group">
+        <label for="cfgBranch">Branch</label>
+        <input id="cfgBranch" type="text" placeholder="main" autocapitalize="none" autocorrect="off" />
+      </div>
+      <div class="form-group">
+        <label for="cfgPath">Data File Name</label>
+        <input id="cfgPath" type="text" placeholder="expenses.json" autocapitalize="none" autocorrect="off" />
+      </div>
+      <div class="form-group">
+        <label for="cfgToken">Fine-Grained Personal Access Token</label>
+        <input id="cfgToken" type="password" placeholder="github_pat_..." autocapitalize="none" autocorrect="off" />
+      </div>
+
+      <button id="saveSettingsBtn" class="save-btn" type="button" style="margin-top:6px;">Save &amp; Sync Now</button>
+      <div id="settingsStatus" class="status-msg"></div>
+
+      <div class="divider"></div>
+      <p class="helper-text">
+        <strong>Second phone quick setup:</strong> Tap <em>Copy Setup Code</em> on your phone, send it to your wife, tap <em>Paste Setup Code</em> on her phone, then delete the message.
+      </p>
+      <div class="btn-row">
+        <button id="copySetupBtn" class="btn-secondary" type="button">Copy Setup Code</button>
+        <button id="pasteSetupBtn" class="btn-secondary" type="button">Paste Setup Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      'Milk & Veggie',
+      'Groceries',
+      'Decor',
+      'Clothes',
+      'Personal',
+      'Given to Husband',
+      'Tuition Fee',
+      'Auto Fare',
+      'Others'
+    ];
+
+    const STORE_KEY = 'kharcha_data_v1';
+    const CFG_KEY = 'kharcha_cfg_v1';
+
+    let state = loadLocalData();
+    let config = loadConfig();
+    let selectedCategory = '';
+    let selectedPayment = 'GPay';
+    let currentView = 'add';
+    let summaryMonth = getCurrentMonthISO(); // YYYY-MM
+    let summaryFilterCat = null;
+    let isSyncing = false;
+    let pendingDeleteId = null;
+    let deleteTimer = null;
+
+    // ---------- Helpers ----------
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    const inrFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+    function formatINR(num) {
+      return '₹' + inrFormatter.format(Math.round((Number(num) || 0) * 100) / 100);
+    }
+
+    function formatDateHeading(iso) {
+      const today = getTodayISO();
+      if (iso === today) return 'Today';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const yest = new Date();
+      yest.setDate(yest.getDate() - 1);
+      const yestISO = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
+      if (iso === yestISO) return 'Yesterday';
+      return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+
+    function formatMonthTitle(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromBase64(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (raw && Array.isArray(raw.expenses)) {
+          return {
+            expenses: raw.expenses,
+            deletedIds: Array.isArray(raw.deletedIds) ? raw.deletedIds : []
+          };
+        }
+      } catch (e) {}
+      return { expenses: [], deletedIds: [] };
+    }
+
+    function saveLocalData() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function loadConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY));
+        if (raw) {
+          return {
+            owner: raw.owner || '',
+            repo: raw.repo || '',
+            branch: raw.branch || 'main',
+            path: raw.path || 'expenses.json',
+            token: raw.token || ''
+          };
+        }
+      } catch (e) {}
+      return { owner: '', repo: '', branch: 'main', path: 'expenses.json', token: '' };
+    }
+
+    function saveConfig(cfg) {
+      config = cfg;
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function isSyncConfigured() {
+      return Boolean(config.owner && config.repo && config.token);
+    }
+
+    function sortExpenses(list) {
+      return list.sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    // ---------- Sync Engine (Safe Two-Phone Merge) ----------
+    function setSyncPill(mode, text) {
+      const pill = document.getElementById('syncPill');
+      pill.className = 'sync-pill ' + mode;
+      document.getElementById('syncLabel').textContent = text;
+    }
+
+    async function githubRequest(url, options = {}) {
+      return fetch(url, {
+        ...options,
+        cache: 'no-store',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${config.token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.headers || {})
+        }
+      });
+    }
+
+    function mergeData(local, remote) {
+      const deletedSet = new Set([...(local.deletedIds || []), ...(remote.deletedIds || [])]);
+      const byId = new Map();
+
+      for (const item of (remote.expenses || [])) {
+        if (item && item.id && !deletedSet.has(item.id)) byId.set(item.id, item);
+      }
+      for (const item of (local.expenses || [])) {
+        if (item && item.id && !deletedSet.has(item.id)) byId.set(item.id, item);
+      }
+
+      const mergedExpenses = sortExpenses(Array.from(byId.values()));
+      // Keep last 500 tombstones so file stays tiny
+      const mergedDeleted = Array.from(deletedSet).slice(-500);
+
+      const remoteIds = new Set((remote.expenses || []).map(e => e.id));
+      const remoteDelSet = new Set(remote.deletedIds || []);
+      let remoteNeedsUpdate = mergedExpenses.length !== (remote.expenses || []).length;
+      if (!remoteNeedsUpdate) {
+        for (const e of mergedExpenses) {
+          if (!remoteIds.has(e.id)) { remoteNeedsUpdate = true; break; }
+        }
+      }
+      if (!remoteNeedsUpdate) {
+        for (const d of mergedDeleted) {
+          if (!remoteDelSet.has(d)) { remoteNeedsUpdate = true; break; }
+        }
+      }
+
+      return {
+        merged: { expenses: mergedExpenses, deletedIds: mergedDeleted },
+        remoteNeedsUpdate
+      };
+    }
+
+    async function syncWithGitHub(attempt = 1) {
+      if (!isSyncConfigured()) {
+        setSyncPill('', 'Local only');
+        return { ok: false, reason: 'Not configured' };
+      }
+      if (!navigator.onLine) {
+        setSyncPill('error', 'Offline');
+        return { ok: false, reason: 'Offline' };
+      }
+      if (isSyncing && attempt === 1) return { ok: true };
+
+      isSyncing = true;
+      setSyncPill('syncing', 'Syncing…');
+
+      const baseUrl = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/${config.path.split('/').map(encodeURIComponent).join('/')}`;
+
+      try {
+        let remoteSha = null;
+        let remoteData = { expenses: [], deletedIds: [] };
+        let fileExists = false;
+
+        const getRes = await githubRequest(`${baseUrl}?ref=${encodeURIComponent(config.branch)}`);
+        if (getRes.ok) {
+          fileExists = true;
+          const fileJson = await getRes.json();
+          remoteSha = fileJson.sha;
+          if (fileJson.content) {
+            const parsed = JSON.parse(fromBase64(fileJson.content));
+            if (Array.isArray(parsed)) {
+              remoteData = { expenses: parsed, deletedIds: [] };
+            } else if (parsed && typeof parsed === 'object') {
+              remoteData = {
+                expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : []
+              };
+            }
+          }
+        } else if (getRes.status !== 404) {
+          const errBody = await getRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub error (${getRes.status})`);
+        }
+
+        const { merged, remoteNeedsUpdate } = mergeData(state, remoteData);
+        state = merged;
+        saveLocalData();
+        renderAll();
+
+        if (!fileExists || remoteNeedsUpdate) {
+          const payload = {
+            message: `Update expenses (${getTodayISO()})`,
+            content: toBase64(JSON.stringify(state, null, 2)),
+            branch: config.branch
+          };
+          if (remoteSha) payload.sha = remoteSha;
+
+          const putRes = await githubRequest(baseUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (putRes.status === 409 && attempt < 3) {
+            isSyncing = false;
+            return syncWithGitHub(attempt + 1);
+          }
+
+          if (!putRes.ok) {
+            const errBody = await putRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `Push failed (${putRes.status})`);
+          }
+        }
+
+        setSyncPill('synced', 'Synced');
+        isSyncing = false;
+        return { ok: true };
+      } catch (err) {
+        isSyncing = false;
+        setSyncPill('error', 'Sync error');
+        return { ok: false, reason: err.message };
+      }
+    }
+
+    // ---------- Rendering ----------
+    function renderCategories() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-btn ${selectedCategory === cat ? 'active' : ''}" data-cat="${escapeHTML(cat)}">
+          ${escapeHTML(cat)}
+        </button>
+      `).join('');
+    }
+
+    function renderEntryList(containerEl, list, emptyMsg) {
+      if (!list.length) {
+        containerEl.innerHTML = `<div class="empty-state">${escapeHTML(emptyMsg)}</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      for (const item of list) {
+        if (!grouped.has(item.date)) grouped.set(item.date, []);
+        grouped.get(item.date).push(item);
+      }
+
+      let html = '';
+      for (const [date, items] of grouped.entries()) {
+        const dayTotal = items.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+        html += `
+          <div class="day-group">
+            <div class="day-label">
+              <span>${escapeHTML(formatDateHeading(date))}</span>
+              <span>${formatINR(dayTotal)}</span>
+            </div>
+            <div class="entry-list">
+              ${items.map(item => {
+                const isConfirm = pendingDeleteId === item.id;
+                const payClass = item.payment === 'Cash' ? 'cash' : 'gpay';
+                return `
+                  <div class="entry-item">
+                    <div class="entry-main">
+                      <div class="entry-top">
+                        <span class="entry-cat">${escapeHTML(item.category)}</span>
+                        <span class="badge ${payClass}">${escapeHTML(item.payment || 'GPay')}</span>
+                      </div>
+                      ${item.note ? `<div class="entry-note">${escapeHTML(item.note)}</div>` : ''}
+                    </div>
+                    <div class="entry-right">
+                      <span class="entry-amt">${formatINR(item.amount)}</span>
+                      <button type="button" class="del-btn ${isConfirm ? 'confirm' : ''}" data-del="${escapeHTML(item.id)}" aria-label="Delete">
+                        ${isConfirm ? 'Delete?' : '×'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      containerEl.innerHTML = html;
+    }
+
+    function renderAddView() {
+      const thisMonth = getCurrentMonthISO();
+      const monthTotal = state.expenses
+        .filter(e => e.date.startsWith(thisMonth))
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('monthMiniTotal').textContent = `This month: ${formatINR(monthTotal)}`;
+
+      const recent = state.expenses.slice(0, 25);
+      renderEntryList(
+        document.getElementById('recentList'),
+        recent,
+        'No expenses yet. Add your first one above.'
+      );
+    }
+
+    function renderSummaryView() {
+      document.getElementById('summaryMonthLabel').textContent = formatMonthTitle(summaryMonth);
+
+      const monthItems = state.expenses.filter(e => e.date.startsWith(summaryMonth));
+      const total = monthItems.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const gpayTotal = monthItems.filter(e => e.payment !== 'Cash').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const cashTotal = monthItems.filter(e => e.payment === 'Cash').reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById('summaryTotal').textContent = formatINR(total);
+      document.getElementById('summaryGpay').textContent = formatINR(gpayTotal);
+      document.getElementById('summaryCash').textContent = formatINR(cashTotal);
+
+      const totalsByCat = new Map();
+      for (const item of monthItems) {
+        totalsByCat.set(item.category, (totalsByCat.get(item.category) || 0) + Number(item.amount || 0));
+      }
+
+      const sortedCats = Array.from(totalsByCat.entries()).sort((a, b) => b[1] - a[1]);
+      const breakdownEl = document.getElementById('breakdownList');
+
+      if (!sortedCats.length) {
+        breakdownEl.innerHTML = `<div class="empty-state" style="padding:18px 8px;">No expenses recorded in ${escapeHTML(formatMonthTitle(summaryMonth))}.</div>`;
+      } else {
+        breakdownEl.innerHTML = sortedCats.map(([cat, amt]) => {
+          const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
+          const isSelected = summaryFilterCat === cat;
+          return `
+            <div class="breakdown-item ${isSelected ? 'selected' : ''}" data-filter-cat="${escapeHTML(cat)}">
+              <div class="breakdown-top">
+                <span class="breakdown-name">${escapeHTML(cat)}</span>
+                <span>
+                  <span class="breakdown-val">${formatINR(amt)}</span>
+                  <span class="breakdown-pct">${pct}%</span>
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${Math.max(pct, 2)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const clearBtn = document.getElementById('clearFilterBtn');
+      if (summaryFilterCat) {
+        clearBtn.textContent = `${summaryFilterCat} ✕`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const filteredItems = summaryFilterCat
+        ? monthItems.filter(e => e.category === summaryFilterCat)
+        : monthItems;
+
+      renderEntryList(
+        document.getElementById('summaryEntries'),
+        filteredItems,
+        'No entries to show.'
+      );
+    }
+
+    function renderAll() {
+      renderAddView();
+      if (currentView === 'summary') renderSummaryView();
+    }
+
+    // ---------- Actions ----------
+    function handleSaveExpense() {
+      const amountEl = document.getElementById('amountInput');
+      const noteEl = document.getElementById('noteInput');
+      const dateEl = document.getElementById('dateInput');
+
+      const amount = parseFloat(amountEl.value);
+      if (!amount || amount <= 0) {
+        amountEl.focus();
+        return;
+      }
+
+      if (!selectedCategory) {
+        const grid = document.getElementById('catGrid');
+        const hint = document.getElementById('catHint');
+        hint.classList.add('show');
+        grid.classList.remove('shake');
+        void grid.offsetWidth;
+        grid.classList.add('shake');
+        return;
+      }
+
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        date: dateEl.value || getTodayISO(),
+        amount: Math.round(amount * 100) / 100,
+        category: selectedCategory,
+        payment: selectedPayment,
+        note: noteEl.value.trim(),
+        createdAt: Date.now()
+      };
+
+      state.expenses.unshift(entry);
+      sortExpenses(state.expenses);
+      saveLocalData();
+
+      // Reset inputs
+      amountEl.value = '';
+      noteEl.value = '';
+      dateEl.value = getTodayISO();
+      selectedCategory = '';
+      document.getElementById('catHint').classList.remove('show');
+      renderCategories();
+      renderAll();
+
+      // Tactile button confirmation
+      const btn = document.getElementById('saveBtn');
+      btn.textContent = 'Saved ✓';
+      btn.classList.add('saved');
+      setTimeout(() => {
+        btn.textContent = 'Save Expense';
+        btn.classList.remove('saved');
+      }, 900);
+
+      syncWithGitHub();
+    }
+
+    function handleDeleteClick(id) {
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        clearTimeout(deleteTimer);
+        deleteTimer = setTimeout(() => {
+          pendingDeleteId = null;
+          renderAll();
+        }, 3200);
+        renderAll();
+        return;
+      }
+
+      clearTimeout(deleteTimer);
+      pendingDeleteId = null;
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
+      saveLocalData();
+      renderAll();
+      syncWithGitHub();
+    }
+
+    function exportMonthCSV() {
+      const items = state.expenses
+        .filter(e => e.date.startsWith(summaryMonth))
+        .slice()
+        .reverse();
+
+      if (!items.length) return;
+
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Date', 'Category', 'Payment', 'Amount', 'Note']];
+      for (const e of items) {
+        rows.push([e.date, e.category, e.payment || 'GPay', e.amount, e.note || '']);
+      }
+
+      const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kharcha-${summaryMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------- Settings Modal ----------
+    function openSettings() {
+      document.getElementById('cfgOwner').value = config.owner;
+      document.getElementById('cfgRepo').value = config.repo;
+      document.getElementById('cfgBranch').value = config.branch || 'main';
+      document.getElementById('cfgPath').value = config.path || 'expenses.json';
+      document.getElementById('cfgToken').value = config.token;
+      setSettingsStatus('', '');
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function setSettingsStatus(msg, cls) {
+      const el = document.getElementById('settingsStatus');
+      el.textContent = msg;
+      el.className = 'status-msg ' + (cls || '');
+    }
+
+    // ---------- Event Listeners ----------
+    document.getElementById('catGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-btn');
+      if (!btn) return;
+      selectedCategory = btn.dataset.cat;
+      document.getElementById('catHint').classList.remove('show');
+      renderCategories();
+    });
+
+    document.querySelectorAll('.pay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPayment = btn.dataset.pay;
+        document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', handleSaveExpense);
+
+    document.getElementById('noteInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSaveExpense();
+    });
+
+    document.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.del-btn');
+      if (delBtn) {
+        handleDeleteClick(delBtn.dataset.del);
+        return;
+      }
+      const catRow = e.target.closest('.breakdown-item');
+      if (catRow) {
+        const cat = catRow.dataset.filterCat;
+        summaryFilterCat = (summaryFilterCat === cat) ? null : cat;
+        renderSummaryView();
+      }
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      summaryFilterCat = null;
+      renderSummaryView();
+    });
+
+    // View switching
+    document.getElementById('navAdd').addEventListener('click', () => {
+      currentView = 'add';
+      document.getElementById('addView').classList.remove('hidden');
+      document.getElementById('summaryView').classList.add('hidden');
+      document.getElementById('navAdd').classList.add('active');
+      document.getElementById('navSummary').classList.remove('active');
+      renderAddView();
+    });
+
+    document.getElementById('navSummary').addEventListener('click', () => {
+      currentView = 'summary';
+      document.getElementById('addView').classList.add('hidden');
+      document.getElementById('summaryView').classList.remove('hidden');
+      document.getElementById('navSummary').classList.add('active');
+      document.getElementById('navAdd').classList.remove('active');
+      renderSummaryView();
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      summaryMonth = shiftMonth(summaryMonth, -1);
+      summaryFilterCat = null;
+      renderSummaryView();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      summaryMonth = shiftMonth(summaryMonth, 1);
+      summaryFilterCat = null;
+      renderSummaryView();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportMonthCSV);
+
+    // Sync & Settings
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') closeSettings();
+    });
+
+    document.getElementById('syncPill').addEventListener('click', () => {
+      if (!isSyncConfigured()) {
+        openSettings();
+      } else {
+        syncWithGitHub();
+      }
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const nextCfg = {
+        owner: document.getElementById('cfgOwner').value.trim(),
+        repo: document.getElementById('cfgRepo').value.trim(),
+        branch: document.getElementById('cfgBranch').value.trim() || 'main',
+        path: document.getElementById('cfgPath').value.trim() || 'expenses.json',
+        token: document.getElementById('cfgToken').value.trim()
+      };
+      saveConfig(nextCfg);
+
+      if (!isSyncConfigured()) {
+        setSyncPill('', 'Local only');
+        setSettingsStatus('Cleared sync config. Running in local-only mode.', '');
+        return;
+      }
+
+      setSettingsStatus('Connecting to GitHub…', '');
+      const res = await syncWithGitHub();
+      if (res.ok) {
+        setSettingsStatus('Connected and synced!', 'ok');
+        setTimeout(closeSettings, 800);
+      } else {
+        setSettingsStatus(`Could not sync: ${res.reason}`, 'err');
+      }
+    });
+
+    document.getElementById('copySetupBtn').addEventListener('click', async () => {
+      const payload = {
+        owner: document.getElementById('cfgOwner').value.trim(),
+        repo: document.getElementById('cfgRepo').value.trim(),
+        branch: document.getElementById('cfgBranch').value.trim() || 'main',
+        path: document.getElementById('cfgPath').value.trim() || 'expenses.json',
+        token: document.getElementById('cfgToken').value.trim()
+      };
+      if (!payload.owner || !payload.repo || !payload.token) {
+        setSettingsStatus('Fill in Username, Repo, and Token first.', 'err');
+        return;
+      }
+      const code = 'KHARCHA:' + toBase64(JSON.stringify(payload));
+      try {
+        await navigator.clipboard.writeText(code);
+        setSettingsStatus('Setup code copied! Send it to the second phone.', 'ok');
+      } catch (e) {
+        prompt('Copy this setup code:', code);
+      }
+    });
+
+    document.getElementById('pasteSetupBtn').addEventListener('click', async () => {
+      let text = '';
+      try {
+        text = await navigator.clipboard.readText();
+      } catch (e) {
+        text = prompt('Paste the setup code here:') || '';
+      }
+      text = text.trim();
+      if (!text.startsWith('KHARCHA:')) {
+        text = prompt('Paste the setup code starting with KHARCHA:') || '';
+      }
+      try {
+        const parsed = JSON.parse(fromBase64(text.trim().replace(/^KHARCHA:/, '')));
+        document.getElementById('cfgOwner').value = parsed.owner || '';
+        document.getElementById('cfgRepo').value = parsed.repo || '';
+        document.getElementById('cfgBranch').value = parsed.branch || 'main';
+        document.getElementById('cfgPath').value = parsed.path || 'expenses.json';
+        document.getElementById('cfgToken').value = parsed.token || '';
+        setSettingsStatus('Setup code loaded! Tap "Save & Sync Now" above.', 'ok');
+      } catch (e) {
+        setSettingsStatus('Invalid setup code.', 'err');
+      }
+    });
+
+    // Auto-sync when returning to app or reconnecting
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        document.getElementById('dateInput').value = getTodayISO();
+        if (isSyncConfigured()) syncWithGitHub();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (isSyncConfigured()) syncWithGitHub();
+    });
+
+    // ---------- Init ----------
+    document.getElementById('dateInput').value = getTodayISO();
+    renderCategories();
+    renderAll();
+    if (isSyncConfigured()) {
+      syncWithGitHub();
+    }
+  </script>
+</body>
+</html>
