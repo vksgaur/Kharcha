@@ -735,8 +735,8 @@
           <span class="rupee-prefix">₹</span>
           <input id="amountInput" class="amount-input" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off" />
           <div class="payment-toggle" role="group" aria-label="Payment method">
-            <button type="button" class="pay-btn active" data-pay="GPay">GPay</button>
-            <button type="button" class="pay-btn" data-pay="Cash">Cash</button>
+            <button type="button" class="pay-btn active" data-pay="Cash">Cash</button>
+            <button type="button" class="pay-btn" data-pay="GPay">GPay</button>
           </div>
         </div>
 
@@ -773,9 +773,9 @@
         <div class="hero-caption">Total Spent</div>
         <div id="summaryTotal" class="hero-total">₹0</div>
         <div class="split-row">
-          <span>GPay <strong id="summaryGpay">₹0</strong></span>
-          <span>•</span>
           <span>Cash <strong id="summaryCash">₹0</strong></span>
+          <span>•</span>
+          <span>GPay <strong id="summaryGpay">₹0</strong></span>
         </div>
       </section>
 
@@ -869,7 +869,7 @@
     let state = loadLocalData();
     let config = loadConfig();
     let selectedCategory = '';
-    let selectedPayment = 'GPay';
+    let selectedPayment = 'Cash';
     let currentView = 'add';
     let summaryMonth = getCurrentMonthISO(); // YYYY-MM
     let summaryFilterCat = null;
@@ -1018,7 +1018,6 @@
       }
 
       const mergedExpenses = sortExpenses(Array.from(byId.values()));
-      // Keep last 500 tombstones so file stays tiny
       const mergedDeleted = Array.from(deletedSet).slice(-500);
 
       const remoteIds = new Set((remote.expenses || []).map(e => e.id));
@@ -1157,13 +1156,13 @@
             <div class="entry-list">
               ${items.map(item => {
                 const isConfirm = pendingDeleteId === item.id;
-                const payClass = item.payment === 'Cash' ? 'cash' : 'gpay';
+                const payClass = item.payment === 'GPay' ? 'gpay' : 'cash';
                 return `
                   <div class="entry-item">
                     <div class="entry-main">
                       <div class="entry-top">
                         <span class="entry-cat">${escapeHTML(item.category)}</span>
-                        <span class="badge ${payClass}">${escapeHTML(item.payment || 'GPay')}</span>
+                        <span class="badge ${payClass}">${escapeHTML(item.payment || 'Cash')}</span>
                       </div>
                       ${item.note ? `<div class="entry-note">${escapeHTML(item.note)}</div>` : ''}
                     </div>
@@ -1203,12 +1202,12 @@
 
       const monthItems = state.expenses.filter(e => e.date.startsWith(summaryMonth));
       const total = monthItems.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const gpayTotal = monthItems.filter(e => e.payment !== 'Cash').reduce((s, e) => s + Number(e.amount || 0), 0);
-      const cashTotal = monthItems.filter(e => e.payment === 'Cash').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const cashTotal = monthItems.filter(e => e.payment !== 'GPay').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const gpayTotal = monthItems.filter(e => e.payment === 'GPay').reduce((s, e) => s + Number(e.amount || 0), 0);
 
       document.getElementById('summaryTotal').textContent = formatINR(total);
-      document.getElementById('summaryGpay').textContent = formatINR(gpayTotal);
       document.getElementById('summaryCash').textContent = formatINR(cashTotal);
+      document.getElementById('summaryGpay').textContent = formatINR(gpayTotal);
 
       const totalsByCat = new Map();
       for (const item of monthItems) {
@@ -1301,11 +1300,13 @@
       sortExpenses(state.expenses);
       saveLocalData();
 
-      // Reset inputs
+      // Reset inputs & restore default payment to Cash
       amountEl.value = '';
       noteEl.value = '';
       dateEl.value = getTodayISO();
       selectedCategory = '';
+      selectedPayment = 'Cash';
+      document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === 'Cash'));
       document.getElementById('catHint').classList.remove('show');
       renderCategories();
       renderAll();
@@ -1354,7 +1355,7 @@
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = [['Date', 'Category', 'Payment', 'Amount', 'Note']];
       for (const e of items) {
-        rows.push([e.date, e.category, e.payment || 'GPay', e.amount, e.note || '']);
+        rows.push([e.date, e.category, e.payment || 'Cash', e.amount, e.note || '']);
       }
 
       const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
