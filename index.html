@@ -706,6 +706,109 @@
       margin: 0 0 10px;
     }
 
+    /* Who-is-using identity + sub-ledger */
+    .who-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .who-pill.husband { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+
+    .fund-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .fund-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .fund-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .wallet-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #92400E;
+    }
+    .wallet-strip strong { font-size: 18px; color: #78350F; font-variant-numeric: tabular-nums; }
+    .wallet-strip.negative strong { color: var(--red); }
+
+    .badge.him { background: #FEF3C7; color: #92400E; }
+    .badge.fund { background: #F3E8FF; color: #6B21A8; }
+
+    .ledger-card { margin-top: 14px; }
+    .ledger-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .ledger-cell {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+    }
+    .ledger-cell .lbl { font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+    .ledger-cell .val { font-size: 16px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .ledger-cats { margin-top: 10px; font-size: 13px; }
+    .ledger-cats .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 2px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .ledger-cats .row:last-child { border-bottom: none; }
+    .ledger-note { font-size: 12px; color: var(--ink-faint); margin-top: 8px; line-height: 1.4; }
+
+    .who-choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .who-choice button {
+      padding: 22px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -715,6 +818,7 @@
     <header class="topbar">
       <div class="brand">Kharcha</div>
       <div class="topbar-right">
+        <button id="whoPill" class="who-pill" type="button" title="Who is using this phone? Tap to switch">Wife</button>
         <button id="syncPill" class="sync-pill" type="button" title="Sync status">
           <span class="sync-dot"></span>
           <span id="syncLabel">Local only</span>
@@ -730,6 +834,10 @@
 
     <!-- VIEW 1: ADD -->
     <main id="addView">
+      <div id="walletStrip" class="wallet-strip hidden">
+        <span>Her cash left with you<br><span id="walletSub" style="font-size:12px;opacity:.8;"></span></span>
+        <strong id="walletBal">₹0</strong>
+      </div>
       <section class="card">
         <div class="amount-row">
           <span class="rupee-prefix">₹</span>
@@ -745,6 +853,14 @@
           <span id="catHint" class="cat-hint">Pick a category</span>
         </div>
         <div id="catGrid" class="cat-grid"></div>
+
+        <div id="fundRow" class="fund-row hidden">
+          <span class="field-label">Paid from</span>
+          <div class="payment-toggle" role="group" aria-label="Paid from">
+            <button type="button" class="fund-btn active" data-fund="Her cash">Her cash</button>
+            <button type="button" class="fund-btn" data-fund="Own">My money</button>
+          </div>
+        </div>
 
         <div class="meta-row">
           <input id="noteInput" class="text-input" type="text" placeholder="Note (optional)" maxlength="80" autocomplete="off" />
@@ -781,6 +897,17 @@
 
       <section class="card">
         <div id="breakdownList"></div>
+      </section>
+
+      <section id="ledgerCard" class="card ledger-card hidden">
+        <div class="ledger-title">Husband's sub-ledger</div>
+        <div class="ledger-grid">
+          <div class="ledger-cell"><div class="lbl">Given</div><div id="ledgerGiven" class="val">₹0</div></div>
+          <div class="ledger-cell"><div class="lbl">Spent</div><div id="ledgerSpent" class="val">₹0</div></div>
+          <div class="ledger-cell"><div class="lbl">Left with him</div><div id="ledgerBal" class="val">₹0</div></div>
+        </div>
+        <div id="ledgerCats" class="ledger-cats"></div>
+        <div class="ledger-note">"Left with him" carries forward across months. His spends from her cash are already inside "Given to Husband", so they are not added to the total again.</div>
       </section>
 
       <div class="section-head">
@@ -850,18 +977,37 @@
     </div>
   </div>
 
+  <!-- Who is using this phone -->
+  <div id="whoModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Who is using this phone?</div>
+      </div>
+      <p class="helper-text">Every entry saved from this phone will be tagged with this name. You can switch later by tapping the name at the top.</p>
+      <div class="who-choice">
+        <button type="button" data-who="Wife">Wife</button>
+        <button type="button" data-who="Husband">Husband</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const CATEGORIES = [
       'Milk & Veggie',
       'Groceries',
+      'Food',
       'Decor',
       'Clothes',
+      'Pothys',
       'Personal',
-      'Given to Husband',
+      'Stationery',
       'Tuition Fee',
       'Auto Fare',
+      'Given to Husband',
       'Others'
     ];
+    const GIVEN_CAT = 'Given to Husband';
+    const WHO_KEY = 'kharcha_who_v1';
 
     const STORE_KEY = 'kharcha_data_v1';
     const CFG_KEY = 'kharcha_cfg_v1';
@@ -870,6 +1016,8 @@
     let config = loadConfig();
     let selectedCategory = '';
     let selectedPayment = 'Cash';
+    let selectedFund = 'Her cash';
+    let whoAmI = localStorage.getItem(WHO_KEY) || '';
     let currentView = 'add';
     let summaryMonth = getCurrentMonthISO(); // YYYY-MM
     let summaryFilterCat = null;
@@ -984,6 +1132,49 @@
         if (a.date !== b.date) return b.date.localeCompare(a.date);
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
+    }
+
+    // ---------- Who / Sub-ledger helpers ----------
+    // Old entries have no "by" field: they were all made from the wife's phone.
+    function entryBy(e) { return e.by || 'Wife'; }
+
+    // Husband's spend out of the cash she gave him. Already counted inside
+    // "Given to Husband", so it must not be added to the household total again.
+    function isSubLedger(e) { return entryBy(e) === 'Husband' && e.fund !== 'Own'; }
+
+    function sumAmt(list) { return list.reduce((s, e) => s + Number(e.amount || 0), 0); }
+
+    function ledgerUpTo(lastDateISO) {
+      const upto = state.expenses.filter(e => !lastDateISO || e.date <= lastDateISO);
+      const given = sumAmt(upto.filter(e => e.category === GIVEN_CAT));
+      const spent = sumAmt(upto.filter(isSubLedger));
+      return { given, spent, balance: given - spent };
+    }
+
+    function monthEndISO(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const last = new Date(y, m, 0).getDate();
+      return `${ym}-${String(last).padStart(2, '0')}`;
+    }
+
+    function visibleCategories() {
+      return whoAmI === 'Husband' ? CATEGORIES.filter(c => c !== GIVEN_CAT) : CATEGORIES;
+    }
+
+    function setWho(who) {
+      whoAmI = who;
+      localStorage.setItem(WHO_KEY, who);
+      if (selectedCategory && !visibleCategories().includes(selectedCategory)) selectedCategory = '';
+      applyWhoUI();
+      renderCategories();
+      renderAll();
+    }
+
+    function applyWhoUI() {
+      const pill = document.getElementById('whoPill');
+      pill.textContent = whoAmI || 'Who?';
+      pill.classList.toggle('husband', whoAmI === 'Husband');
+      document.getElementById('fundRow').classList.toggle('hidden', whoAmI !== 'Husband');
     }
 
     // ---------- Sync Engine (Safe Two-Phone Merge) ----------
@@ -1125,7 +1316,7 @@
     // ---------- Rendering ----------
     function renderCategories() {
       const grid = document.getElementById('catGrid');
-      grid.innerHTML = CATEGORIES.map(cat => `
+      grid.innerHTML = visibleCategories().map(cat => `
         <button type="button" class="cat-btn ${selectedCategory === cat ? 'active' : ''}" data-cat="${escapeHTML(cat)}">
           ${escapeHTML(cat)}
         </button>
@@ -1146,12 +1337,16 @@
 
       let html = '';
       for (const [date, items] of grouped.entries()) {
-        const dayTotal = items.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+        const dayTotal = sumAmt(items.filter(x => !isSubLedger(x)));
+        const daySub = sumAmt(items.filter(isSubLedger));
+        const dayLabel = daySub
+          ? (dayTotal ? `${formatINR(dayTotal)} + ${formatINR(daySub)} her cash` : `${formatINR(daySub)} her cash`)
+          : formatINR(dayTotal);
         html += `
           <div class="day-group">
             <div class="day-label">
               <span>${escapeHTML(formatDateHeading(date))}</span>
-              <span>${formatINR(dayTotal)}</span>
+              <span>${dayLabel}</span>
             </div>
             <div class="entry-list">
               ${items.map(item => {
@@ -1163,6 +1358,8 @@
                       <div class="entry-top">
                         <span class="entry-cat">${escapeHTML(item.category)}</span>
                         <span class="badge ${payClass}">${escapeHTML(item.payment || 'Cash')}</span>
+                        ${entryBy(item) === 'Husband' ? `<span class="badge him">Husband</span>` : ''}
+                        ${isSubLedger(item) ? `<span class="badge fund">Her cash</span>` : ''}
                       </div>
                       ${item.note ? `<div class="entry-note">${escapeHTML(item.note)}</div>` : ''}
                     </div>
@@ -1184,10 +1381,19 @@
 
     function renderAddView() {
       const thisMonth = getCurrentMonthISO();
-      const monthTotal = state.expenses
-        .filter(e => e.date.startsWith(thisMonth))
-        .reduce((s, e) => s + Number(e.amount || 0), 0);
+      const monthTotal = sumAmt(state.expenses.filter(e => e.date.startsWith(thisMonth) && !isSubLedger(e)));
       document.getElementById('monthMiniTotal').textContent = `This month: ${formatINR(monthTotal)}`;
+
+      const strip = document.getElementById('walletStrip');
+      if (whoAmI === 'Husband') {
+        const l = ledgerUpTo(null);
+        strip.classList.remove('hidden');
+        strip.classList.toggle('negative', l.balance < 0);
+        document.getElementById('walletBal').textContent = formatINR(l.balance);
+        document.getElementById('walletSub').textContent = `Given ${formatINR(l.given)} · Spent ${formatINR(l.spent)}`;
+      } else {
+        strip.classList.add('hidden');
+      }
 
       const recent = state.expenses.slice(0, 25);
       renderEntryList(
@@ -1200,7 +1406,8 @@
     function renderSummaryView() {
       document.getElementById('summaryMonthLabel').textContent = formatMonthTitle(summaryMonth);
 
-      const monthItems = state.expenses.filter(e => e.date.startsWith(summaryMonth));
+      const allMonthItems = state.expenses.filter(e => e.date.startsWith(summaryMonth));
+      const monthItems = allMonthItems.filter(e => !isSubLedger(e));
       const total = monthItems.reduce((s, e) => s + Number(e.amount || 0), 0);
       const cashTotal = monthItems.filter(e => e.payment !== 'GPay').reduce((s, e) => s + Number(e.amount || 0), 0);
       const gpayTotal = monthItems.filter(e => e.payment === 'GPay').reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -1240,6 +1447,29 @@
         }).join('');
       }
 
+      // Husband's sub-ledger card
+      const subItems = allMonthItems.filter(isSubLedger);
+      const givenThisMonth = sumAmt(monthItems.filter(e => e.category === GIVEN_CAT));
+      const ledgerCard = document.getElementById('ledgerCard');
+      if (givenThisMonth > 0 || subItems.length) {
+        ledgerCard.classList.remove('hidden');
+        const carry = ledgerUpTo(monthEndISO(summaryMonth));
+        const spentThisMonth = sumAmt(subItems);
+        document.getElementById('ledgerGiven').textContent = formatINR(givenThisMonth);
+        document.getElementById('ledgerSpent').textContent = formatINR(spentThisMonth);
+        const balEl = document.getElementById('ledgerBal');
+        balEl.textContent = formatINR(carry.balance);
+        balEl.style.color = carry.balance < 0 ? 'var(--red)' : '';
+        const byCat = new Map();
+        for (const e of subItems) byCat.set(e.category, (byCat.get(e.category) || 0) + Number(e.amount || 0));
+        const rows = Array.from(byCat.entries()).sort((a, b) => b[1] - a[1]);
+        document.getElementById('ledgerCats').innerHTML = rows.length
+          ? rows.map(([c, a]) => `<div class="row"><span>${escapeHTML(c)}</span><strong>${formatINR(a)}</strong></div>`).join('')
+          : `<div class="row" style="color:var(--ink-faint)"><span>No spends logged by him yet this month</span></div>`;
+      } else {
+        ledgerCard.classList.add('hidden');
+      }
+
       const clearBtn = document.getElementById('clearFilterBtn');
       if (summaryFilterCat) {
         clearBtn.textContent = `${summaryFilterCat} ✕`;
@@ -1248,9 +1478,11 @@
         clearBtn.classList.add('hidden');
       }
 
-      const filteredItems = summaryFilterCat
-        ? monthItems.filter(e => e.category === summaryFilterCat)
-        : monthItems;
+      const filteredItems = summaryFilterCat === GIVEN_CAT
+        ? allMonthItems.filter(e => e.category === GIVEN_CAT || isSubLedger(e))
+        : summaryFilterCat
+          ? monthItems.filter(e => e.category === summaryFilterCat)
+          : allMonthItems;
 
       renderEntryList(
         document.getElementById('summaryEntries'),
@@ -1292,6 +1524,8 @@
         amount: Math.round(amount * 100) / 100,
         category: selectedCategory,
         payment: selectedPayment,
+        by: whoAmI || 'Wife',
+        ...(whoAmI === 'Husband' ? { fund: selectedFund } : {}),
         note: noteEl.value.trim(),
         createdAt: Date.now()
       };
@@ -1307,6 +1541,8 @@
       selectedCategory = '';
       selectedPayment = 'Cash';
       document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === 'Cash'));
+      selectedFund = 'Her cash';
+      document.querySelectorAll('.fund-btn').forEach(b => b.classList.toggle('active', b.dataset.fund === 'Her cash'));
       document.getElementById('catHint').classList.remove('show');
       renderCategories();
       renderAll();
@@ -1353,9 +1589,10 @@
       if (!items.length) return;
 
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = [['Date', 'Category', 'Payment', 'Amount', 'Note']];
+      const rows = [['Date', 'Category', 'Payment', 'Amount', 'Note', 'Added By', 'Paid From']];
       for (const e of items) {
-        rows.push([e.date, e.category, e.payment || 'Cash', e.amount, e.note || '']);
+        const from = entryBy(e) === 'Husband' ? (isSubLedger(e) ? 'Her cash (sub-ledger)' : 'His own money') : '';
+        rows.push([e.date, e.category, e.payment || 'Cash', e.amount, e.note || '', entryBy(e), from]);
       }
 
       const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
@@ -1404,6 +1641,23 @@
       btn.addEventListener('click', () => {
         selectedPayment = btn.dataset.pay;
         document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('.fund-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedFund = btn.dataset.fund;
+        document.querySelectorAll('.fund-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('whoPill').addEventListener('click', () => {
+      document.getElementById('whoModal').classList.add('open');
+    });
+    document.querySelectorAll('#whoModal [data-who]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setWho(btn.dataset.who);
+        document.getElementById('whoModal').classList.remove('open');
       });
     });
 
@@ -1565,8 +1819,10 @@
 
     // ---------- Init ----------
     document.getElementById('dateInput').value = getTodayISO();
+    applyWhoUI();
     renderCategories();
     renderAll();
+    if (!whoAmI) document.getElementById('whoModal').classList.add('open');
     if (isSyncConfigured()) {
       syncWithGitHub();
     }
